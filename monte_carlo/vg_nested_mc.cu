@@ -50,7 +50,7 @@ __global__ void vg_nested_mc(unsigned long long seed,
 
     // Chaque thread simule PATHS_PER_THREAD trajectoires.
     curandState state;
-    curand_init(seed ^ 0x9E3779B97F4A7C15ULL, idx, 0, &state);
+    curand_init(seed, idx, 0, &state);
 
     // On simule directement a l'echeance T.
     const float times[1] = {T};
