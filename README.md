@@ -7,6 +7,10 @@ Ce projet utilise la simulation Monte Carlo sur GPU (CUDA) pour calculer le prix
 ```text
 ├── data/             # Génération et stockage des données CSV
 ├── monte_carlo/      # Simulation Monte Carlo et benchmarks CUDA
+│   └── benchmark/
+│       ├── benchmark_1/  # Performance, convergence et validation
+│       ├── benchmark_2/  # Réduction shuffle et accès mémoire
+│       └── benchmark_3/  # Taille et concurrence des blocs
 ├── neural_network/   # Préparation des données, modèles et entraînement
 ├── analyse/          # Évaluation des modèles et propriétés financières
 ├── outputs/          # Modèles entraînés et résultats
@@ -73,16 +77,17 @@ python -m analyse.analyze_shape
 - `evaluate.py` : comparaison des prix prédits aux prix Monte Carlo (MSE, RMSE, MAE et R²).
 - `analyze_shape.py` : vérification numérique de la monotonie en maturité et en strike, ainsi que de la convexité en strike, sur plusieurs coupes du domaine.
 
-## 6. Benchmark Monte Carlo (facultatif)
+## 6. Benchmarks Monte Carlo (facultatifs)
 
-```bash
-cd monte_carlo
-nvcc -O3 bench_q2.cu -o bench_q2
-./bench_q2 all
-cd ..
-```
+Les benchmarks CUDA sont répartis en trois dossiers dans `monte_carlo/benchmark/`. Chaque dossier contient le code CUDA, les fichiers CSV de résultats et les figures des graphiques associés.
 
-Ce programme compare différentes configurations CUDA, étudie la convergence Monte Carlo et compare un prix GPU à une estimation CPU indépendante. Les mesures sont enregistrées dans `monte_carlo/benchmarks_q2.csv` et la comparaison CPU/GPU est affichée dans le terminal.
+| Dossier | Expériences |
+| --- | --- |
+| `benchmark_1/` | Performance selon le nombre de trajectoires par thread, convergence statistique Monte Carlo, validation CPU/GPU et test de martingale. |
+| `benchmark_2/` | Comparaison de la réduction classique et de la réduction warp shuffle, et comparaison du chargement des paramètres en mémoire partagée avec la lecture directe en mémoire globale. |
+| `benchmark_3/` | Étude de la taille des blocs et de la concurrence entre blocs : temps, débit, nombre maximal de blocs résidents par SM et occupation théorique. |
+
+Chaque benchmark peut être compilé avec `nvcc` et exécuté indépendamment. Les paramètres proviennent de `data/entree.csv`. Les chemins relatifs des fichiers CSV et des en-têtes CUDA doivent correspondre à l'organisation des dossiers lors de la compilation et de l'exécution.
 
 ## 7. Résultats
 
@@ -98,4 +103,4 @@ Les résultats Python sont organisés dans `outputs/` :
 
 Les principaux résultats numériques se trouvent dans `benchmark_validation.csv`, `benchmark_test.csv` et `shape_diagnostics_all_models.csv`, dans `outputs/results/`.
 
-Les scripts Python doivent être lancés depuis la racine du projet. Les programmes CUDA doivent être exécutés depuis `monte_carlo/` comme indiqué ci-dessus. Une nouvelle exécution écrase les fichiers de résultats correspondants.
+Les scripts Python doivent être lancés depuis la racine du projet. La simulation Monte Carlo principale doit être exécutée depuis `monte_carlo/`. Pour les benchmarks, respecter les chemins relatifs utilisés dans chaque programme. Une nouvelle exécution écrase les fichiers de résultats correspondants.
